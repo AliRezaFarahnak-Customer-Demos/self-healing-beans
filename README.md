@@ -88,4 +88,4 @@ The "Barista console" switch in the header calls the campaign endpoint. The foot
 1. `pwsh infra/setup.ps1` creates the Azure resources, the alert rule, the deploy identity and the repository variables.
 2. Deploy by pushing to `main`. The `deploy` workflow builds, tests, publishes, deploys with OIDC, smoke tests `/healthz` and waits until `/api/version` returns the new commit.
 3. Configure the SRE Agent from `ops/sre-agent` and the Copilot automation from `ops/copilot`.
-4. Before a demo run `pwsh scripts/warmup.ps1`. To go back to a clean state run `pwsh scripts/reset-demo.ps1`. To remove everything run `pwsh infra/teardown.ps1`.
+4. Before a demo run `pwsh scripts/warmup.ps1`. For another run, ask Copilot **"Reset the demo to its original state and code"** or follow the [preview and reset commands](DEMO.md#reset). To remove the Azure resources instead, run `pwsh infra/teardown.ps1`.

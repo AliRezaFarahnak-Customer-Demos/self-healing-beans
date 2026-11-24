@@ -4,7 +4,7 @@ Creates or recreates the brewtime-error alert rule on the Application Insights r
 
 .DESCRIPTION
 Default: creates (or updates) a rule named brewtime-error.
--Fresh: removes every existing brewtime-error* rule and creates brewtime-error-N with the next free N,
+-Fresh: creates brewtime-error-N with the next free N and then retires the previous demo rules,
 so that a new alert is a new incident thread for the SRE Agent.
 #>
 [CmdletBinding()]
@@ -19,17 +19,13 @@ $ErrorActionPreference = 'Stop'
 $o = Read-Outputs
 $base = 'brewtime-error'
 
-$existing = @(Invoke-Az @('monitor', 'scheduled-query', 'list', '--resource-group', $o.resourceGroup, '--query', '[].name') -Json -AllowFail) |
+$existing = @(Invoke-Az @('monitor', 'scheduled-query', 'list', '--resource-group', $o.resourceGroup, '--query', '[].name') -Json) |
     Where-Object { $_ -match '^brewtime-error(-\d+)?$' }
 
 if ($Fresh) {
     $numbers = @($existing | ForEach-Object { if ($_ -match '-(\d+)$') { [int]$Matches[1] } else { 1 } })
     $next = if ($numbers.Count -gt 0) { ($numbers | Measure-Object -Maximum).Maximum + 1 } else { 1 }
     $Name = if ($next -le 1) { $base } else { "$base-$next" }
-    foreach ($rule in $existing) {
-        Invoke-Az @('monitor', 'scheduled-query', 'delete', '--name', $rule, '--resource-group', $o.resourceGroup, '--yes') | Out-Null
-        Write-Host "  removed alert rule $rule" -ForegroundColor DarkGray
-    }
 }
 
 $query = "exceptions | where cloud_RoleName == '$($o.cloudRoleName)'"
@@ -59,6 +55,13 @@ catch {
     $frequency = '5m'
     Write-Host "  1m is not accepted yet (the exceptions table is empty); using 5m. Recreate with infra/alert.ps1 -Fresh after the first exception is ingested." -ForegroundColor DarkYellow
     New-Rule $frequency
+}
+
+if ($Fresh) {
+    foreach ($rule in $existing) {
+        Invoke-Az @('monitor', 'scheduled-query', 'delete', '--name', $rule, '--resource-group', $o.resourceGroup, '--yes') | Out-Null
+        Write-Host "  removed alert rule $rule" -ForegroundColor DarkGray
+    }
 }
 
 Write-Host "  alert rule '$Name' is active (every $frequency over 5m, severity 1)" -ForegroundColor Green

@@ -28,10 +28,11 @@
 
 ## Reset
 
-After the demo and after the fix has been merged and confirmed live:
+After the fix has been merged and confirmed live, ask Copilot in this repo: **"Reset the demo to its original state and code."** The `reset-demo` skill previews the changes and asks for confirmation. To do the same from PowerShell:
 
 ```powershell
-pwsh scripts/reset-demo.ps1
+pwsh -NoProfile -File .\scripts\reset-demo.ps1 -Preview
+pwsh -NoProfile -File .\scripts\reset-demo.ps1
 ```
 
-The script closes open demo incidents and linked PRs, restores `src/` and `tests/` from `demo-baseline` as a normal commit, creates a fresh alert name, waits for the deployment, and verifies the live version. It does not submit an order.
+The preview makes no changes. Applying closes open demo issues and their linked open PRs, restores the original `src/` and `tests/` (including the storefront copy) from `demo-baseline` without rewriting history, and verifies the live version. It clears in-memory orders, turns winter off and rotates the demo alert. It does not submit an order, delete infrastructure or erase incident history. Refresh the storefront tab to empty its local cart.
