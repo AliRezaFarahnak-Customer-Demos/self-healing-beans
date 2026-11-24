@@ -15,7 +15,7 @@ export function createSpill({ modal, traceHost, copyButton, retryButton, closeBu
 
     modal.hidden = false;
     haptic([80, 40, 80]);
-    announce('We spilled your order. Our on-call barista has been paged.');
+    announce(`${modal.querySelector('#spill-title').textContent} ${modal.querySelector('#spill-desc').textContent}`);
     retryButton.focus();
   }
 
