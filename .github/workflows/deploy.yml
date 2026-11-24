@@ -1,0 +1,85 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test --no-build --configuration Release
+
+      - name: Publish
+        run: >
+          dotnet publish src/Cafe.Api
+          --configuration Release
+          --output ${{ runner.temp }}/publish
+          -p:SourceRevisionId=${{ github.sha }}
+
+      - name: Sign in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to App Service
+        id: deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: ${{ runner.temp }}/publish
+
+      - name: Smoke test /healthz
+        env:
+          SITE_URL: ${{ steps.deploy.outputs.webapp-url }}
+        run: |
+          curl --fail --silent --show-error \
+            --retry 18 --retry-delay 10 --retry-all-errors --max-time 20 \
+            "${SITE_URL%/}/healthz"
+          echo
+
+      - name: Wait for the new version
+        env:
+          SITE_URL: ${{ steps.deploy.outputs.webapp-url }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 60); do
+            live=$(curl --silent --max-time 15 "${SITE_URL%/}/api/version" | jq -r '.sha // empty' || true)
+            if [ "$live" = "$EXPECTED_SHA" ]; then
+              echo "Version ${EXPECTED_SHA:0:7} is live (attempt $attempt)."
+              exit 0
+            fi
+            echo "Attempt $attempt: live=${live:-none}, waiting for ${EXPECTED_SHA:0:7}"
+            sleep 10
+          done
+          echo "::error::The new version did not go live within 10 minutes."
+          exit 1
