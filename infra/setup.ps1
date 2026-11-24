@@ -104,10 +104,14 @@ Write-Host "  app settings applied" -ForegroundColor Green
 
 Write-Step "GitHub deploy identity $deployIdentityName"
 $uami = Invoke-Az @('identity', 'create', '--name', $deployIdentityName, '--resource-group', $rg, '--location', $Location) -Json
-$subject = "repo:${repo}:ref:refs/heads/main"
+# Organisations can enforce immutable OIDC subjects (owner and repo ids). Ask GitHub which prefix its tokens use.
+$claim = gh api "repos/$repo/actions/oidc/customization/sub" 2>$null | ConvertFrom-Json
+$subjectPrefix = if ($claim -and $claim.sub_claim_prefix) { $claim.sub_claim_prefix } else { "repo:$repo" }
+$subject = "${subjectPrefix}:ref:refs/heads/main"
 $fic = Invoke-Az @('identity', 'federated-credential', 'show', '--identity-name', $deployIdentityName, '--resource-group', $rg, '--name', 'github-main') -Json -AllowFail
 if (-not $fic -or $fic.subject -ne $subject) {
-    Invoke-Az @('identity', 'federated-credential', 'create', '--identity-name', $deployIdentityName, '--resource-group', $rg, '--name', 'github-main', '--issuer', 'https://token.actions.githubusercontent.com', '--subject', $subject, '--audiences', 'api://AzureADTokenExchange') | Out-Null
+    $verb = if ($fic) { 'update' } else { 'create' }
+    Invoke-Az @('identity', 'federated-credential', $verb, '--identity-name', $deployIdentityName, '--resource-group', $rg, '--name', 'github-main', '--issuer', 'https://token.actions.githubusercontent.com', '--subject', $subject, '--audiences', 'api://AzureADTokenExchange') | Out-Null
     Write-Host "  federated credential for $subject" -ForegroundColor Green
 }
 else { Write-Host "  federated credential exists ($subject)" -ForegroundColor DarkGray }
