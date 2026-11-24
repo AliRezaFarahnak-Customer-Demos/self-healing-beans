@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Self Healing Beans</title>
+  <meta name="description" content="Small-batch coffee, brewed to order.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2b1a12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='7.5' ry='10.5' transform='rotate(30 12 12)' fill='%23c8803a'/%3E%3Cpath d='M9.5 4.5c3 3.5 2 11 5 15' stroke='%232b1a12' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('theme'); } catch (e) {}
+      var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="beans-bg" id="beans-bg" aria-hidden="true"></div>
+  <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#menu">Skip to menu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="Self Healing Beans home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26"><ellipse cx="12" cy="12" rx="7.5" ry="10.5" transform="rotate(30 12 12)" fill="currentColor"/><path d="M9.5 4.5c3 3.5 2 11 5 15" stroke="var(--bg)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">Self Healing Beans</span>
+      </a>
+
+      <div class="topbar-actions">
+        <button id="winter-switch" class="console-switch" type="button" role="switch" aria-checked="false">
+          <span class="console-text">
+            <span class="console-tag">Barista console</span>
+            <span class="console-label">Launch winter menu</span>
+          </span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+
+        <button id="cart-button" class="icon-btn cart-btn" type="button" aria-label="Open your order" aria-haspopup="dialog" aria-controls="cart">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span id="cart-count" class="badge" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="winter-banner" class="winter-banner" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.2 7l15.6 10M19.8 7 4.2 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>
+    <p><strong>Winter menu is live.</strong> Gingerbread Latte and Spiced Orange Mocha, only while the snow lasts.</p>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.2 7l15.6 10M19.8 7 4.2 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>
+  </div>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Small-batch roast, poured to order</p>
+        <h1>Roasted slow.<br><span class="grad">Poured fast.</span></h1>
+        <p class="lead">Pick a drink, tell us how you like it, and watch your cup fill up. Every order is ground, brewed and poured by hand.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#menu">Browse the menu</a>
+          <span class="hero-note"><span class="pulse-dot"></span> Baristas on shift</span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg class="hero-cup" viewBox="0 0 360 330" role="img">
+          <defs>
+            <linearGradient id="heroMug" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#e9d3b2"/>
+            </linearGradient>
+            <radialGradient id="heroCoffee" cx=".5" cy=".35" r=".75">
+              <stop offset="0" stop-color="#d49a60"/><stop offset="1" stop-color="#6a3a1c"/>
+            </radialGradient>
+            <linearGradient id="heroSteam" x1="0" x2="0" y1="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".4" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="180" cy="296" rx="150" ry="22" fill="rgba(40,20,10,.22)"/>
+          <ellipse cx="180" cy="282" rx="136" ry="24" fill="#e6cfae"/>
+          <ellipse cx="180" cy="276" rx="136" ry="22" fill="#f7ead6"/>
+          <path d="M290 156h16c28 0 40 22 40 40s-15 42-46 42h-14" fill="none" stroke="url(#heroMug)" stroke-width="20" stroke-linecap="round"/>
+          <path d="M70 136h220v62c0 50-44 86-110 86S70 248 70 198z" fill="url(#heroMug)"/>
+          <path d="M82 170c0 40 30 70 78 78" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="180" cy="136" rx="110" ry="26" fill="#fffaf1"/>
+          <ellipse cx="180" cy="139" rx="98" ry="20" fill="url(#heroCoffee)"/>
+          <g transform="translate(180 139) scale(1.2 .55)" fill="#fff3df">
+            <path class="hero-heart" d="M0 10C-15 1-24-4-24-11-24-16-20-19-14-19-8-19-3-16 0-11 3-16 8-19 14-19 20-19 24-16 24-11 24-4 15 1 0 10z"/>
+          </g>
+          <g class="steam" fill="none" stroke="url(#heroSteam)" stroke-width="9" stroke-linecap="round">
+            <path class="s1" d="M138 108c-16-22 14-32 0-58"/>
+            <path class="s2" d="M180 104c-16-26 16-38 0-68"/>
+            <path class="s3" d="M222 108c-16-22 14-32 0-58"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section id="tracker" class="tracker" hidden aria-labelledby="tracker-title">
+      <div class="tracker-art" aria-hidden="true">
+        <svg class="track-cup" viewBox="0 0 240 230">
+          <defs>
+            <clipPath id="trackInner"><path d="M52 78h136v46c0 34-30 58-68 58s-68-24-68-58z"/></clipPath>
+            <linearGradient id="trackMug" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#e9d3b2"/></linearGradient>
+            <linearGradient id="trackLiquid" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c98a52"/><stop offset="1" stop-color="#5a2f16"/></linearGradient>
+          </defs>
+          <ellipse cx="120" cy="206" rx="96" ry="14" fill="rgba(40,20,10,.2)"/>
+          <ellipse cx="120" cy="198" rx="92" ry="14" fill="#f7ead6"/>
+          <path d="M188 96h10c20 0 28 16 28 28s-11 30-34 30h-8" fill="none" stroke="url(#trackMug)" stroke-width="13" stroke-linecap="round"/>
+          <path d="M44 72h152v52c0 42-34 68-76 68S44 166 44 124z" fill="url(#trackMug)"/>
+          <ellipse cx="120" cy="72" rx="76" ry="14" fill="#fffaf1"/>
+          <ellipse cx="120" cy="74" rx="68" ry="10" fill="#3a2013"/>
+          <g clip-path="url(#trackInner)">
+            <rect class="liquid" x="40" y="74" width="160" height="116" fill="url(#trackLiquid)"/>
+          </g>
+          <ellipse class="surface" cx="120" cy="78" rx="66" ry="9" fill="#cf9560"/>
+          <g class="art-heart" transform="translate(120 78) scale(.85 .4)" fill="#fff3df">
+            <path d="M0 10C-15 1-24-4-24-11-24-16-20-19-14-19-8-19-3-16 0-11 3-16 8-19 14-19 20-19 24-16 24-11 24-4 15 1 0 10z"/>
+          </g>
+          <g class="steam" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round">
+            <path class="s1" d="M96 56c-10-14 10-20 0-36"/>
+            <path class="s2" d="M122 54c-10-16 10-24 0-42"/>
+            <path class="s3" d="M148 56c-10-14 10-20 0-36"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="tracker-info">
+        <p class="eyebrow">Order <code id="tracker-id">...</code></p>
+        <h2 id="tracker-title">Order received</h2>
+        <p id="tracker-detail" class="muted">We are getting started.</p>
+        <ol class="steps" id="tracker-steps">
+          <li data-step="received"><span class="step-dot"></span><span>Received</span></li>
+          <li data-step="grinding"><span class="step-dot"></span><span>Grinding</span></li>
+          <li data-step="brewing"><span class="step-dot"></span><span>Brewing</span></li>
+          <li data-step="pouring"><span class="step-dot"></span><span>Pouring</span></li>
+          <li data-step="ready"><span class="step-dot"></span><span>Ready</span></li>
+        </ol>
+        <div class="tracker-meta">
+          <span id="tracker-total" class="muted"></span>
+          <button id="tracker-dismiss" class="btn btn-ghost" type="button">Dismiss</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="menu-section" aria-labelledby="menu-title">
+      <div class="section-head" data-reveal>
+        <h2 id="menu-title">Today's menu</h2>
+        <p class="muted">Prices in DKK. Oat milk +6, extra shot +8.</p>
+      </div>
+      <div id="menu-grid" class="menu-grid" aria-busy="true"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="health" role="status">
+      <span id="health-dot" class="dot" data-state="unknown"></span>
+      <span id="health-text">Checking the café</span>
+    </span>
+    <span class="build-badge" title="The version of the app you are using">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M3 12h5.8M15.2 12H21"/></svg>
+      <span>build</span>
+      <code id="build-sha">...</code>
+    </span>
+  </footer>
+
+  <div id="scrim" class="scrim"></div>
+
+  <button id="cart-bar" class="cart-bar" type="button" hidden aria-haspopup="dialog" aria-controls="cart">
+    <span class="bar-left"><span id="bar-count" class="bar-count">0</span><span>View order</span></span>
+    <strong id="bar-total">0 DKK</strong>
+  </button>
+
+  <aside id="cart" class="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" inert>
+    <div class="drawer-head">
+      <h2 id="cart-title">Your order</h2>
+      <button id="cart-close" class="icon-btn" type="button" aria-label="Close your order">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="cart-lines" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <p id="cart-error" class="form-error" role="alert" hidden></p>
+      <div class="total-row"><span>Total</span><strong id="cart-total">0 DKK</strong></div>
+      <button id="checkout" class="btn btn-primary btn-lg" type="button" disabled>Place order</button>
+    </div>
+  </aside>
+
+  <div id="spill" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="spill-title" aria-describedby="spill-desc" hidden>
+    <div class="modal-card spill-card">
+      <svg class="spill-art" viewBox="0 0 300 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="spillMug" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#e9d3b2"/></linearGradient>
+        </defs>
+        <ellipse class="puddle" cx="170" cy="176" rx="96" ry="12" fill="#6a3a1c"/>
+        <ellipse cx="96" cy="182" rx="64" ry="9" fill="#e6cfae" opacity=".9"/>
+        <g class="tipping-cup">
+          <path d="M90 72h4c18 0 26 12 26 22s-9 24-28 24h-4" fill="none" stroke="url(#spillMug)" stroke-width="10" stroke-linecap="round" transform="translate(0 0)"/>
+          <path d="M44 62h88v34c0 26-20 44-44 44S44 122 44 96z" fill="url(#spillMug)"/>
+          <ellipse cx="88" cy="62" rx="44" ry="9" fill="#fffaf1"/>
+          <ellipse cx="88" cy="64" rx="38" ry="6" fill="#3a2013"/>
+        </g>
+        <g class="drops" fill="#6a3a1c">
+          <circle class="d1" cx="150" cy="150" r="5"/>
+          <circle class="d2" cx="172" cy="158" r="4"/>
+          <circle class="d3" cx="196" cy="164" r="3"/>
+        </g>
+      </svg>
+      <h2 id="spill-title">We spilled your order.</h2>
+      <p id="spill-desc">Our on-call barista has been paged.</p>
+      <div class="trace-chip">
+        <span class="trace-label">Trace</span>
+        <code id="spill-trace">n/a</code>
+        <button id="spill-copy" class="chip-btn" type="button" aria-label="Copy trace id">Copy</button>
+      </div>
+      <div class="modal-actions">
+        <button id="spill-retry" class="btn btn-primary btn-lg" type="button">Try again</button>
+        <button id="spill-close" class="btn btn-ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" role="region" aria-label="Notifications"></div>
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
