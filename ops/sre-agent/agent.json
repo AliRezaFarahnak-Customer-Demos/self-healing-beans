@@ -1,0 +1,26 @@
+{
+  "_scenario": "azmon-lawappinsights",
+  "identity": {
+    "agentName": "self-healing-beans-sre",
+    "resourceGroup": "rg-self-healing-beans-sre",
+    "subscription": "acc16e9d-6885-487b-bcd4-632985736970",
+    "location": "swedencentral",
+    "targetResourceGroups": [
+      "rg-self-healing-beans"
+    ]
+  },
+  "access": {
+    "accessLevel": "Low",
+    "actionMode": "Review"
+  },
+  "upgradeChannel": "Preview",
+  "defaultModelProvider": "Anthropic",
+  "monthlyAgentUnitLimit": 10000,
+  "tags": {},
+  "toggles": {
+    "enableWebhookBridge": false,
+    "webhookBridgeTriggerUrl": ""
+  },
+  "existingUamiId": "",
+  "existingAgentAppInsightsId": ""
+}

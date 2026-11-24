@@ -1,0 +1,39 @@
+{
+  "_description": "Expected configuration for azmon-lawappinsights sample. Used by verify-agent.sh to validate deployments.",
+  "_scenario": "azmon-lawappinsights",
+
+  "agent": {
+    "accessLevel": "Low",
+    "actionMode": "Review",
+    "upgradeChannel": "Preview",
+    "defaultModelProvider": "Anthropic",
+    "incidentPlatform": "AzMonitor"
+  },
+
+  "connectors": [
+    { "name": "app-insights", "type": "AppInsights" },
+    { "name": "log-analytics", "type": "LogAnalytics" }
+  ],
+
+  "knowledgeSources": [
+    "incident-issue-template-md"
+  ],
+
+  "skills": [],
+
+  "subagents": [
+    "roast-cause-analyst"
+  ],
+
+  "hooks": [],
+
+  "commonPrompts": [],
+
+  "scheduledTasks": [],
+
+  "responsePlans": [
+    { "name": "brewtime-error", "handlingAgent": "roast-cause-analyst" }
+  ],
+
+  "repos": []
+}

@@ -1,0 +1,14 @@
+{
+  "toggles": {
+    "enableAppInsightsConnector": true,
+    "appInsightsResourceId": "/subscriptions/acc16e9d-6885-487b-bcd4-632985736970/resourceGroups/rg-self-healing-beans/providers/microsoft.insights/components/appi-self-healing-beans",
+    "appInsightsAppId": "fd3c9eea-0ae2-4a1f-ae1e-5ec6a3649865",
+    "enableLogAnalyticsConnector": true,
+    "lawResourceId": "/subscriptions/acc16e9d-6885-487b-bcd4-632985736970/resourceGroups/rg-self-healing-beans/providers/Microsoft.OperationalInsights/workspaces/log-self-healing-beans",
+    "enableAzureMonitorConnector": false,
+    "azureMonitorLookbackDays": 7,
+    "grafanaUrl": "",
+    "grafanaApiKey": ""
+  },
+  "connectors": []
+}
