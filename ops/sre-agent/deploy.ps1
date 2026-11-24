@@ -30,7 +30,8 @@ Write-Step 'Prerequisites'
 $winGetLinks = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'
 if (-not (Get-Command jq -ErrorAction SilentlyContinue) -and (Test-Path $winGetLinks)) { $env:PATH += ";$winGetLinks" }
 if (-not (Get-Command jq -ErrorAction SilentlyContinue)) { throw 'jq is required: winget install jqlang.jq' }
-Invoke-Az @('extension', 'add', '--name', 'sre', '--upgrade', '--yes') -AllowFail | Out-Null
+$extension = Invoke-Az @('extension', 'show', '--name', 'sre', '--query', 'name', '-o', 'tsv') -AllowFail
+if (-not $extension) { throw "The Azure CLI 'sre' extension is required; install it before running this script." }
 
 if (-not (Test-Path (Join-Path $TemplatesPath 'sreagent-templates'))) {
     git clone --depth 1 https://github.com/microsoft/sre-agent $TemplatesPath
@@ -39,9 +40,11 @@ if (-not (Test-Path (Join-Path $TemplatesPath 'sreagent-templates'))) {
 $templates = Join-Path $TemplatesPath 'sreagent-templates'
 
 Write-Step "Deploy $agent from ops/sre-agent"
-$deployArgs = @{ InputPath = $PSScriptRoot; NoTelemetry = $true }
-if ($DryRun) { $deployArgs.DryRun = $true }
-& (Join-Path $templates 'bin\ps\Deploy-Agent.ps1') @deployArgs
+$templateScript = Join-Path $templates 'bin\ps\Deploy-Agent.ps1'
+$deployArgs = @('-NoProfile', '-File', $templateScript, '-InputPath', $PSScriptRoot, '-NoTelemetry')
+if ($DryRun) { $deployArgs += '-DryRun' }
+& pwsh @deployArgs
+if ($LASTEXITCODE -ne 0) { throw "SRE Agent template deployment failed (exit $LASTEXITCODE)." }
 if ($DryRun) { return }
 
 Write-Step 'Agent identity roles'
@@ -71,5 +74,6 @@ if (-not ($plans | Where-Object { $_.name -eq 'brewtime-error' })) {
 Invoke-Az @('sre', 'response-plan', 'update', '--resource-group', $rg, '--agent-name', $agent, '--name', 'brewtime-error', '--merge-enabled', 'false') | Out-Null
 
 $portal = "https://sre.azure.com/agents/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.App/agents/$agent"
-Write-Host "`nDone. Browser steps left (GitHub OAuth): open $portal" -ForegroundColor Green
-Write-Host 'Then run ops/sre-agent/verify.ps1.'
+Write-Host "`nDone. Agent portal: $portal" -ForegroundColor Green
+Write-Host 'Code Access supplies repository access; the custom agent uses built-in GitHub issue tools without a separate MCP connector.'
+Write-Host 'Run ops/sre-agent/verify.ps1 to check the deployment.'

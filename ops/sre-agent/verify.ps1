@@ -33,15 +33,18 @@ function Add-Check([string]$Name, [bool]$Ok, [string]$Detail) {
 }
 
 $connectors = Get-Items (Get-Dp '/api/v2/extendedAgent/connectors')
-$gh = $connectors | Where-Object { $_.name -eq 'github' }
-Add-Check 'GitHub MCP connector (name: github)' ([bool]($gh -and $gh.properties.endpoint)) $(if ($gh) { "endpoint=$($gh.properties.endpoint)" } else { 'missing - add it in the portal' })
 Add-Check 'App Insights connector' ([bool]($connectors | Where-Object { $_.properties.dataConnectorType -eq 'AppInsights' })) ''
 
 $repos = Get-Items (Get-Dp '/api/v2/repos')
 Add-Check "Code access: $repoName" ([bool]($repos | Where-Object { $_.name -eq $repoName })) "repos connected: $(($repos | ForEach-Object { $_.name }) -join ', ')"
 
 $agents = Get-Items (Get-Dp '/api/v2/extendedAgent/agents')
-Add-Check 'Custom agent roast-cause-analyst' ([bool]($agents | Where-Object { $_.name -eq 'roast-cause-analyst' })) ''
+$analyst = $agents | Where-Object { $_.name -eq 'roast-cause-analyst' }
+Add-Check 'Custom agent roast-cause-analyst' ([bool]$analyst) ''
+$requiredGithubTools = @('FetchGithubIssues', 'CreateGithubIssue', 'CreateGithubIssueComment')
+$availableGithubTools = @($analyst.properties.tools)
+$missingGithubTools = @($requiredGithubTools | Where-Object { $_ -notin $availableGithubTools })
+Add-Check 'Built-in GitHub issue tools' ($missingGithubTools.Count -eq 0) $(if ($missingGithubTools.Count) { "missing: $($missingGithubTools -join ', ')" } else { $requiredGithubTools -join ', ' })
 
 $plans = Get-Items (Get-Dp '/api/v2/extendedAgent/incidentFilters')
 $active = @($plans | Where-Object { $_.properties.isEnabled })
