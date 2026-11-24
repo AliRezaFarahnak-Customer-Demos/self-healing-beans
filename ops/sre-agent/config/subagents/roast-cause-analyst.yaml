@@ -1,0 +1,32 @@
+metadata:
+  name: roast-cause-analyst
+spec:
+  instructions: subagents/roast-cause-analyst.instructions.md
+  handoffDescription: Handles brewtime-error alerts for the coffee API. Reads Application Insights telemetry and the source code, then opens one sre-incident GitHub issue with the evidence.
+  handoffs: []
+  tools:
+  - QueryAppInsightsUsingAppId
+  - QueryLogAnalyticsByWorkspaceId
+  - RunAzCliReadCommands
+  - SearchMemory
+  - FindConnectedGitHubRepo
+  - ReadFile
+  - ListDir
+  - FileSearch
+  - GrepSearch
+  - FetchGithubIssues
+  - CreateGithubIssue
+  - CreateGithubIssueComment
+  - UpdateGithubIssue
+  mcpTools:
+  - github_search_issues
+  - github_list_issues
+  - github_issue_read
+  - github_issue_write
+  - github_add_issue_comment
+  - github_get_label
+  - github_get_file_contents
+  - github_search_code
+  agentType: Autonomous
+  temperature: 0.2
+  enableSkills: false

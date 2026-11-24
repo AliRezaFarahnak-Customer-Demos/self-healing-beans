@@ -1,0 +1,12 @@
+metadata:
+  name: brewtime-error
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  titleContains: brewtime-error
+  priorities:
+  - Sev1
+  handlingAgent: roast-cause-analyst
+  agentMode: Autonomous
+  mergeEnabled: false
+  maxAutomatedInvestigationAttempts: 3
