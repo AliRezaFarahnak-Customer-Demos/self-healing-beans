@@ -1,0 +1,44 @@
+## .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userprefs
+.vs/
+TestResults/
+*.trx
+coverage*/
+*.nupkg
+publish/
+artifacts/
+
+## Node / tooling
+node_modules/
+
+## Local outputs and secrets
+infra/.outputs.json
+.outputs.json
+.env
+.env.*
+*.local.json
+*.local.yaml
+*.secrets.*
+secrets.*
+ops/sre-agent/**/*.secrets.*
+ops/sre-agent/**/secrets.*
+ops/sre-agent/**/*.local.*
+ops/sre-agent/.work/
+*.pem
+*.pfx
+*.key
+nuget.config
+NuGet.Config
+
+## Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
