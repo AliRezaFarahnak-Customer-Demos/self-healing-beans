@@ -1,67 +1,91 @@
 import { api } from './api.js';
-import { announce, dkk } from './dom.js';
+import { announce, dkk, sleep } from './dom.js';
 import { confetti, haptic } from './effects.js';
 
 const ORDER = ['received', 'grinding', 'brewing', 'pouring', 'ready'];
 
-const COPY = {
-  received: ['Order received', 'A barista has your ticket.'],
-  grinding: ['Grinding the beans', 'Fresh from the hopper, ground just for you.'],
-  brewing: ['Brewing', 'Hot water meets coffee. This is the good part.'],
-  pouring: ['Pouring', 'Almost there. Steady hands at work.'],
-  ready: ['Your order is ready', 'Enjoy it while it is hot.']
+const STAGES = {
+  received: { title: 'Order received', detail: 'Your ticket is with the barista.', screen: 'ORDER IN' },
+  grinding: { title: 'Grinding the beans', detail: 'Fresh from the hopper, ground just for you.', screen: 'GRINDING' },
+  brewing: { title: 'Brewing your coffee', detail: 'Hot water meets coffee. This is the good part.', screen: 'BREWING' },
+  pouring: { title: 'Pouring', detail: 'Steamed milk and a steady hand.', screen: 'POURING' },
+  ready: { title: 'Ready! Pick it up at the counter', detail: '', screen: 'ENJOY!' }
 };
 
-export function createTracker({ section, idHost, titleHost, detailHost, totalHost, stepsHost, dismissButton }) {
-  const cup = section.querySelector('.track-cup');
-  const liquid = section.querySelector('.liquid');
+// How long the glass takes to reach the pickup counter (toPickup in styles.css).
+const ARRIVE_MS = 1200;
+
+const describe = (order) =>
+  `${order.lines.map((line) => `${line.quantity}× ${line.name}`).join(', ')} · ${dkk(order.total)}`;
+
+export function createTracker({ dialog, idHost, titleHost, detailHost, itemsHost, stepsHost, closeButton, doneButton, onReadyUnseen }) {
+  const card = dialog.querySelector('.brew-card');
+  const screen = dialog.querySelector('.brew-screen');
+  const board = dialog.querySelector('.board-id');
+  const pickup = dialog.querySelector('.pickup-mat');
   let token = 0;
   let lastStatus = '';
+  let lastFocus = null;
+
+  const isOpen = () => !dialog.hidden;
 
   function paint(order) {
     const status = ORDER.includes(order.status) ? order.status : 'received';
     const index = ORDER.indexOf(status);
+    const stage = STAGES[status];
+    const ready = status === 'ready';
 
-    section.dataset.status = status;
-    const [title, detail] = COPY[status];
-    titleHost.textContent = title;
-    detailHost.textContent = status === 'ready' ? detail : `${detail} About ${Math.max(order.readyInSeconds, 1)}s to go.`;
+    dialog.dataset.status = status;
+    titleHost.textContent = stage.title;
+    detailHost.textContent = ready
+      ? `Show order ${order.id} to the barista. Enjoy it while it is hot.`
+      : `${stage.detail} About ${Math.max(order.readyInSeconds, 1)}s to go.`;
+    screen.textContent = stage.screen;
+    board.textContent = ready ? order.id : '• • •';
+    doneButton.textContent = ready ? 'Got it' : 'Keep browsing';
+    doneButton.classList.toggle('btn-primary', ready);
+    doneButton.classList.toggle('btn-ghost', !ready);
 
     stepsHost.querySelectorAll('li').forEach((li) => {
       const stepIndex = ORDER.indexOf(li.dataset.step);
-      li.classList.toggle('done', stepIndex < index || status === 'ready');
+      li.classList.toggle('done', stepIndex < index || ready);
       li.classList.toggle('current', stepIndex === index);
       if (stepIndex === index) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
     });
 
-    const progress = status === 'ready' ? 1 : Math.min(order.progress ?? 0, 0.98);
-    liquid.style.setProperty('--fill', progress.toFixed(3));
+    if (status === lastStatus) return;
+    lastStatus = status;
+    announce(`${stage.title}. Order ${order.id}.`);
+    if (!ready) return;
 
-    if (status !== lastStatus) {
-      announce(`${title}. Order ${order.id}.`);
-      if (status === 'ready') {
-        confetti(cup);
-        haptic([40, 30, 40]);
-      }
-      lastStatus = status;
+    haptic([40, 30, 40]);
+    if (isOpen()) {
+      setTimeout(() => {
+        if (isOpen() && dialog.dataset.status === 'ready') confetti(pickup);
+      }, ARRIVE_MS);
+    } else {
+      onReadyUnseen?.(order);
     }
   }
 
   async function start(order) {
     const mine = ++token;
     lastStatus = '';
+    if (!isOpen()) lastFocus = document.activeElement;
 
-    section.hidden = false;
+    // Hide first so a new order starts from an empty glass instead of animating back from the last one.
+    dialog.hidden = true;
+    void dialog.offsetWidth;
     idHost.textContent = order.id;
-    totalHost.textContent = `${dkk(order.total)} · ${order.lines.reduce((n, l) => n + l.quantity, 0)} item(s)`;
-    liquid.style.setProperty('--fill', '0');
+    itemsHost.textContent = describe(order);
     paint(order);
-    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    dialog.hidden = false;
+    card.focus({ preventScroll: true });
 
     let failures = 0;
     while (mine === token) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await sleep(1000);
       if (mine !== token) return;
 
       const response = await api.order(order.id);
@@ -75,19 +99,25 @@ export function createTracker({ section, idHost, titleHost, detailHost, totalHos
         failures += 1;
         if (failures >= 4) {
           titleHost.textContent = 'We lost track of your order';
-          detailHost.textContent = 'Please ask at the counter. Your order number is above.';
+          detailHost.textContent = `Please ask at the counter for order ${order.id}.`;
+          doneButton.textContent = 'Close';
           return;
         }
       }
     }
   }
 
-  function hide() {
-    token += 1;
-    section.hidden = true;
+  function close() {
+    if (!isOpen()) return;
+    dialog.hidden = true;
+    if (lastFocus && document.contains(lastFocus) && !lastFocus.closest('[inert]')) lastFocus.focus();
   }
 
-  dismissButton.addEventListener('click', hide);
+  closeButton.addEventListener('click', close);
+  doneButton.addEventListener('click', close);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) close();
+  });
 
-  return { start, hide };
+  return { start, close };
 }

@@ -121,53 +121,6 @@
       </div>
     </section>
 
-    <section id="tracker" class="tracker" hidden aria-labelledby="tracker-title">
-      <div class="tracker-art" aria-hidden="true">
-        <svg class="track-cup" viewBox="0 0 240 230">
-          <defs>
-            <clipPath id="trackInner"><path d="M52 78h136v46c0 34-30 58-68 58s-68-24-68-58z"/></clipPath>
-            <linearGradient id="trackMug" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#e9d3b2"/></linearGradient>
-            <linearGradient id="trackLiquid" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c98a52"/><stop offset="1" stop-color="#5a2f16"/></linearGradient>
-          </defs>
-          <ellipse cx="120" cy="206" rx="96" ry="14" fill="rgba(40,20,10,.2)"/>
-          <ellipse cx="120" cy="198" rx="92" ry="14" fill="#f7ead6"/>
-          <path d="M188 96h10c20 0 28 16 28 28s-11 30-34 30h-8" fill="none" stroke="url(#trackMug)" stroke-width="13" stroke-linecap="round"/>
-          <path d="M44 72h152v52c0 42-34 68-76 68S44 166 44 124z" fill="url(#trackMug)"/>
-          <ellipse cx="120" cy="72" rx="76" ry="14" fill="#fffaf1"/>
-          <ellipse cx="120" cy="74" rx="68" ry="10" fill="#3a2013"/>
-          <g clip-path="url(#trackInner)">
-            <rect class="liquid" x="40" y="74" width="160" height="116" fill="url(#trackLiquid)"/>
-          </g>
-          <ellipse class="surface" cx="120" cy="78" rx="66" ry="9" fill="#cf9560"/>
-          <g class="art-heart" transform="translate(120 78) scale(.85 .4)" fill="#fff3df">
-            <path d="M0 10C-15 1-24-4-24-11-24-16-20-19-14-19-8-19-3-16 0-11 3-16 8-19 14-19 20-19 24-16 24-11 24-4 15 1 0 10z"/>
-          </g>
-          <g class="steam" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round">
-            <path class="s1" d="M96 56c-10-14 10-20 0-36"/>
-            <path class="s2" d="M122 54c-10-16 10-24 0-42"/>
-            <path class="s3" d="M148 56c-10-14 10-20 0-36"/>
-          </g>
-        </svg>
-      </div>
-
-      <div class="tracker-info">
-        <p class="eyebrow">Order <code id="tracker-id">...</code></p>
-        <h2 id="tracker-title">Order received</h2>
-        <p id="tracker-detail" class="muted">We are getting started.</p>
-        <ol class="steps" id="tracker-steps">
-          <li data-step="received"><span class="step-dot"></span><span>Received</span></li>
-          <li data-step="grinding"><span class="step-dot"></span><span>Grinding</span></li>
-          <li data-step="brewing"><span class="step-dot"></span><span>Brewing</span></li>
-          <li data-step="pouring"><span class="step-dot"></span><span>Pouring</span></li>
-          <li data-step="ready"><span class="step-dot"></span><span>Ready</span></li>
-        </ol>
-        <div class="tracker-meta">
-          <span id="tracker-total" class="muted"></span>
-          <button id="tracker-dismiss" class="btn btn-ghost" type="button">Dismiss</button>
-        </div>
-      </div>
-    </section>
-
     <section id="menu" class="menu-section" aria-labelledby="menu-title">
       <div class="section-head" data-reveal>
         <h2 id="menu-title">Today's menu</h2>
@@ -210,6 +163,138 @@
       <button id="checkout" class="btn btn-primary btn-lg" type="button" disabled>Place order</button>
     </div>
   </aside>
+
+  <div id="brew" class="modal brew-modal" role="dialog" aria-modal="true" aria-labelledby="brew-title" aria-describedby="brew-detail" data-status="received" hidden>
+    <div class="modal-card brew-card" tabindex="-1">
+      <div class="brew-head">
+        <p class="brew-ticket">Order <code id="brew-id">...</code></p>
+        <button id="brew-close" class="icon-btn" type="button" aria-label="Close order status">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <h2 id="brew-title">Order received</h2>
+      <p id="brew-detail" class="muted">Your ticket is with the barista.</p>
+
+      <div class="brew-stage" aria-hidden="true">
+        <svg class="brew-scene" viewBox="0 0 520 260" focusable="false">
+          <defs>
+            <linearGradient id="brewBody" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e09a58"/><stop offset="1" stop-color="#8e4c1f"/></linearGradient>
+            <linearGradient id="brewSteel" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4efe8"/><stop offset="1" stop-color="#b3a698"/></linearGradient>
+            <linearGradient id="brewCoffee" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a4f26"/><stop offset="1" stop-color="#3b1d0e"/></linearGradient>
+            <clipPath id="brewHopperInside"><path d="M98 26h64l-7.6 36h-48.8z"/></clipPath>
+            <clipPath id="brewGlassInside"><path d="M122.6 164l3.5 40.6q.2 1.6 1.8 1.6h24.2q1.6 0 1.8-1.6l3.5-40.6z"/></clipPath>
+          </defs>
+
+          <rect class="counter-front" x="-300" y="230" width="1120" height="30"/>
+          <rect class="counter-top" x="-300" y="220" width="1120" height="12" rx="4"/>
+
+          <g class="pickup-sign">
+            <path d="M330 0v30M470 0v30" stroke="#8b6a4f" stroke-width="2.5"/>
+            <rect x="300" y="28" width="200" height="72" rx="14" fill="#2b1a12" stroke="#c8803a" stroke-width="3"/>
+            <text class="board-label" x="400" y="54" text-anchor="middle">PICK UP</text>
+            <text class="board-id" x="400" y="87" text-anchor="middle">• • •</text>
+          </g>
+          <rect class="pickup-mat" x="372" y="216" width="96" height="5" rx="2.5"/>
+
+          <path class="bell-wave" d="M486 184q12-9 24 0"/>
+          <path class="bell-wave w2" d="M480 176q18-14 36 0"/>
+          <g class="bell">
+            <rect x="496.5" y="192" width="3" height="8" fill="#9c8f82"/>
+            <circle cx="498" cy="191" r="3.2" fill="#d8cfc4"/>
+            <path d="M484 212a14 13 0 0 1 28 0z" fill="url(#brewSteel)"/>
+            <rect x="480" y="211" width="36" height="9" rx="3" fill="#3a2418"/>
+          </g>
+
+          <g class="machine">
+            <path class="grind-lines" d="M86 32l-9-5M85 43h-10M86 54l-9 5M174 32l9-5M175 43h10M174 54l9 5"/>
+            <path class="hopper-glass" d="M96 24h68l-8 40h-52z"/>
+            <g clip-path="url(#brewHopperInside)">
+              <g class="hopper-beans" fill="#6b3a1c">
+                <ellipse cx="108" cy="54" rx="5.4" ry="3.6" transform="rotate(20 108 54)"/>
+                <ellipse cx="120" cy="56" rx="5.4" ry="3.6" transform="rotate(-25 120 56)"/>
+                <ellipse cx="132" cy="54" rx="5.4" ry="3.6" transform="rotate(35 132 54)"/>
+                <ellipse cx="144" cy="56" rx="5.4" ry="3.6" transform="rotate(-10 144 56)"/>
+                <ellipse cx="154" cy="53" rx="5.4" ry="3.6" transform="rotate(40 154 53)"/>
+                <ellipse cx="113" cy="46" rx="5.4" ry="3.6" transform="rotate(-35 113 46)"/>
+                <ellipse cx="126" cy="47" rx="5.4" ry="3.6" transform="rotate(15 126 47)"/>
+                <ellipse cx="139" cy="46" rx="5.4" ry="3.6" transform="rotate(-20 139 46)"/>
+                <ellipse cx="151" cy="45" rx="5.4" ry="3.6" transform="rotate(25 151 45)"/>
+                <ellipse cx="119" cy="38" rx="5.4" ry="3.6" transform="rotate(30 119 38)"/>
+                <ellipse cx="132" cy="38" rx="5.4" ry="3.6" transform="rotate(-30 132 38)"/>
+                <ellipse cx="145" cy="37" rx="5.4" ry="3.6" transform="rotate(10 145 37)"/>
+              </g>
+            </g>
+            <rect x="92" y="16" width="76" height="10" rx="5" fill="#3a2418"/>
+            <g class="santa-hat">
+              <path d="M98 15q6-14 24-13t28 6q-12 1-14 7z" fill="#c23a2b"/>
+              <rect x="94" y="12" width="46" height="7" rx="3.5" fill="#fff"/>
+              <circle cx="151" cy="9" r="4.5" fill="#fff"/>
+            </g>
+            <rect x="40" y="60" width="200" height="162" rx="22" fill="url(#brewBody)"/>
+            <rect x="50" y="72" width="8" height="138" rx="4" fill="#fff" opacity=".16"/>
+            <rect x="58" y="76" width="112" height="40" rx="10" fill="#3a2418"/>
+            <rect x="62" y="80" width="104" height="32" rx="7" fill="#12251c"/>
+            <text class="brew-screen" x="114" y="101" text-anchor="middle">ORDER IN</text>
+            <circle cx="206" cy="96" r="19" fill="#fffaf1" stroke="#3a2418" stroke-width="4"/>
+            <path d="M193 96h4M215 96h4M206 83v4M197 87l3 3M215 87l-3 3" stroke="#6c5444" stroke-width="2" stroke-linecap="round"/>
+            <path class="gauge-needle" d="M206 96V82" stroke="#c23a2b" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="206" cy="96" r="3.2" fill="#3a2418"/>
+            <circle class="light l1" cx="78" cy="130" r="5"/>
+            <circle class="light l2" cx="98" cy="130" r="5"/>
+            <circle class="light l3" cx="118" cy="130" r="5"/>
+            <circle cx="210" cy="134" r="8" fill="#3a2418"/>
+            <circle cx="210" cy="134" r="3" fill="#e09a58"/>
+            <rect x="86" y="144" width="108" height="72" rx="12" fill="#2b1a12" opacity=".92"/>
+            <rect x="118" y="144" width="44" height="9" rx="3" fill="url(#brewSteel)"/>
+            <rect x="128" y="152" width="8" height="7" rx="2" fill="url(#brewSteel)"/>
+            <rect x="144" y="152" width="8" height="7" rx="2" fill="url(#brewSteel)"/>
+            <rect x="92" y="208" width="96" height="8" rx="3" fill="url(#brewSteel)"/>
+          </g>
+
+          <path class="stream coffee" d="M132 159V204M148 159V204"/>
+          <path class="stream milk" d="M163 156q-6 6-9 22"/>
+
+          <g class="brew-cup">
+            <g class="brew-cup-in">
+              <g clip-path="url(#brewGlassInside)">
+                <rect class="layer coffee" x="118" y="186" width="44" height="21" fill="url(#brewCoffee)"/>
+                <rect class="layer milk" x="118" y="172" width="44" height="14" fill="#e9cfa9"/>
+                <rect class="layer foam" x="118" y="164" width="44" height="8" fill="#fff8ec"/>
+              </g>
+              <path d="M120 162l3.8 43.5q.2 2.5 2.8 2.5h26.8q2.6 0 2.8-2.5l3.8-43.5z" fill="rgba(255,255,255,.2)" stroke="#d9c7b3" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M126 170l2.4 30" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
+              <g class="brew-steam" fill="none" stroke-width="3.2" stroke-linecap="round">
+                <path d="M132 156c-5-7 5-11 0-19"/>
+                <path d="M140 154c-5-8 5-13 0-22"/>
+                <path d="M148 156c-5-7 5-11 0-19"/>
+              </g>
+            </g>
+          </g>
+
+          <g class="pitcher">
+            <g transform="translate(191 159) rotate(-38)">
+              <path d="M13-10q10 2 9 12t-8 8" fill="none" stroke="#b3a698" stroke-width="4" stroke-linecap="round"/>
+              <path d="M-13-17h26l3 30q0 4-4 4h-24q-4 0-4-4z" fill="url(#brewSteel)"/>
+              <path d="M-13-17l-7-3 7 9z" fill="#d8cfc4"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <ol class="steps" id="brew-steps">
+        <li data-step="received"><span class="step-dot"></span><span>Received</span></li>
+        <li data-step="grinding"><span class="step-dot"></span><span>Grinding</span></li>
+        <li data-step="brewing"><span class="step-dot"></span><span>Brewing</span></li>
+        <li data-step="pouring"><span class="step-dot"></span><span>Pouring</span></li>
+        <li data-step="ready"><span class="step-dot"></span><span>Ready</span></li>
+      </ol>
+
+      <div class="brew-foot">
+        <span id="brew-items" class="muted"></span>
+        <button id="brew-done" class="btn btn-ghost" type="button">Keep browsing</button>
+      </div>
+    </div>
+  </div>
 
   <div id="spill" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="spill-title" aria-describedby="spill-desc" hidden>
     <div class="modal-card spill-card">

@@ -15,13 +15,16 @@ const toasts = createToasts($('#toasts'));
 const health = createHealth({ dot: $('#health-dot'), text: $('#health-text') });
 const winter = createWinter({ button: $('#winter-switch'), banner: $('#winter-banner'), snowCanvas: $('#snow') });
 const tracker = createTracker({
-  section: $('#tracker'),
-  idHost: $('#tracker-id'),
-  titleHost: $('#tracker-title'),
-  detailHost: $('#tracker-detail'),
-  totalHost: $('#tracker-total'),
-  stepsHost: $('#tracker-steps'),
-  dismissButton: $('#tracker-dismiss')
+  dialog: $('#brew'),
+  idHost: $('#brew-id'),
+  titleHost: $('#brew-title'),
+  detailHost: $('#brew-detail'),
+  itemsHost: $('#brew-items'),
+  stepsHost: $('#brew-steps'),
+  closeButton: $('#brew-close'),
+  doneButton: $('#brew-done'),
+  onReadyUnseen: (order) =>
+    toasts.show({ title: `Order ${order.id} is ready`, body: 'Pick it up at the counter.', icon: 'check', celebrate: true, timeout: 9000 })
 });
 
 const spill = createSpill({
@@ -102,7 +105,6 @@ async function checkout() {
   if (response.ok && response.data) {
     cart.clear();
     cart.close();
-    toasts.show({ title: 'Order placed', body: `Order ${response.data.id} is on its way to the grinder.`, icon: 'check', timeout: 4500 });
     tracker.start(response.data);
     return;
   }

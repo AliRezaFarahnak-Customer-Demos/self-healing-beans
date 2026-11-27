@@ -247,29 +247,8 @@ main { width: min(1180px, 100% - 40px); margin-inline: auto; flex: 1; }
   100% { opacity: 0; stroke-dashoffset: 0; transform: translateY(-14px); }
 }
 
-/* Tracker */
+/* Order steps */
 
-.tracker {
-  display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; margin: 8px 0 28px; padding: 26px 30px;
-  border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: cardIn .6s var(--ease) both;
-}
-.tracker[hidden] { display: none; }
-.tracker-art { display: grid; place-items: center; }
-.track-cup { width: 240px; height: auto; overflow: visible; }
-.track-cup .liquid { --fill: 0; transform: translateY(calc((1 - var(--fill)) * 112px)); transition: transform 1s linear; }
-.track-cup .surface { opacity: 0; transition: opacity .6s var(--ease); }
-.track-cup .art-heart { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.track-cup .steam { opacity: 0; transition: opacity .6s; }
-.tracker[data-status="brewing"] .steam, .tracker[data-status="pouring"] .steam, .tracker[data-status="ready"] .steam { opacity: 1; }
-.tracker[data-status="pouring"] .surface, .tracker[data-status="ready"] .surface { opacity: 1; }
-.tracker[data-status="ready"] .art-heart { animation: heartIn .9s var(--ease) .1s forwards; }
-@keyframes heartIn { from { opacity: 0; transform: translate(120px, 78px) scale(.2 .1); } to { opacity: 1; transform: translate(120px, 78px) scale(.85 .4); } }
-
-.tracker-info h2 { font-family: var(--font-display); font-size: clamp(1.7rem, 3.2vw, 2.3rem); letter-spacing: -.015em; }
-.tracker-info .eyebrow { margin-bottom: 6px; }
-.tracker-info .eyebrow code { letter-spacing: .05em; color: var(--ink); }
-#tracker-detail { margin-top: 6px; }
 .steps { list-style: none; margin: 22px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; position: relative; }
 .steps li { position: relative; display: grid; justify-items: center; gap: 8px; font-size: .82rem; font-weight: 700; color: var(--ink-soft); text-align: center; }
 .steps li::before { content: ""; position: absolute; top: 9px; right: 50%; width: 100%; height: 3px; background: var(--line); z-index: 0; border-radius: 3px; }
@@ -285,8 +264,6 @@ main { width: min(1180px, 100% - 40px); margin-inline: auto; flex: 1; }
 .steps li.done { color: var(--ink); }
 .steps li.current .step-dot { background: var(--card-solid); border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-glow); animation: pulse 1.8s infinite; }
 .steps li.current { color: var(--ink); }
-.tracker[data-status="ready"] .steps li.current .step-dot { background: var(--ok); border-color: var(--ok); animation: none; box-shadow: 0 0 0 6px color-mix(in srgb, var(--ok) 26%, transparent); }
-.tracker-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 /* Menu */
 
@@ -439,6 +416,115 @@ body[data-winter="on"] .winter-santa { opacity: 1; transform: translateY(0) rota
 .chip-btn:hover { transform: scale(1.05); }
 .modal-actions { margin-top: 22px; display: grid; gap: 10px; }
 
+/* Brew screen: the machine makes the order, then it waits at the pickup counter */
+
+.brew-card { width: min(720px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 22px 26px; text-align: left; }
+.brew-card:focus { outline: none; }
+.brew-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brew-ticket {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 65%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2);
+  transition: color .4s, background .4s, border-color .4s;
+}
+.brew-ticket code { font-size: .95rem; letter-spacing: .08em; color: var(--ink); }
+#brew-title { margin-top: 12px; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.12; letter-spacing: -.02em; }
+#brew-detail { margin-top: 6px; font-size: 1.02rem; }
+.brew-stage {
+  margin-top: 16px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--card-solid)), color-mix(in srgb, var(--accent) 4%, var(--card-solid)));
+}
+body[data-winter="on"] .brew-stage { background: linear-gradient(180deg, color-mix(in srgb, var(--winter-2) 26%, var(--card-solid)), color-mix(in srgb, var(--winter-2) 8%, var(--card-solid))); }
+.brew-scene { display: block; width: 100%; height: auto; max-height: min(300px, 40dvh); }
+.brew-modal .steps { margin: 18px 0 16px; }
+.brew-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+#brew-items { font-weight: 700; }
+
+.brew-scene text { font-family: var(--font); font-weight: 800; }
+.brew-scene .counter-top { fill: #e6c7a0; }
+.brew-scene .counter-front { fill: #b88a5e; }
+:root[data-theme="dark"] .brew-scene .counter-top { fill: #6b4630; }
+:root[data-theme="dark"] .brew-scene .counter-front { fill: #43291a; }
+.brew-scene .hopper-glass { fill: rgba(255, 255, 255, .5); stroke: rgba(86, 52, 28, .35); stroke-width: 2; }
+.brew-scene .hopper-beans { transform-box: fill-box; transform-origin: center; transition: translate 3s ease-in-out; }
+.brew-scene .santa-hat { opacity: 0; transition: opacity .4s; }
+body[data-winter="on"] .brew-scene .santa-hat { opacity: 1; }
+.brew-scene .grind-lines { fill: none; stroke: var(--accent-2); stroke-width: 2.6; stroke-linecap: round; opacity: 0; }
+.brew-scene .brew-screen { font-size: 13px; letter-spacing: 1.5px; fill: #8ff0c0; }
+.brew-scene .gauge-needle { transform-box: view-box; transform-origin: 206px 96px; transform: rotate(-60deg); transition: transform .8s var(--ease); }
+.brew-scene .light { fill: rgba(0, 0, 0, .3); transition: fill .3s; }
+.brew-scene .stream { fill: none; stroke-linecap: round; stroke-dasharray: 7 5; opacity: 0; transition: opacity .3s; }
+.brew-scene .stream.coffee { stroke: #5a2f16; stroke-width: 3; }
+.brew-scene .stream.milk { stroke: #fff4e2; stroke-width: 4; }
+.brew-scene .layer { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+.brew-scene .layer.coffee { transition: transform 2.6s linear; }
+.brew-scene .layer.milk { transition: transform 2.8s linear; }
+.brew-scene .layer.foam { transition: transform .8s var(--ease) 2.4s; }
+.brew-scene .brew-cup-in { animation: glassIn .7s var(--ease) .25s both; }
+@keyframes glassIn { from { opacity: 0; transform: translateY(-26px); } }
+.brew-scene .brew-steam { stroke: #cdb8a3; opacity: 0; transition: opacity .5s; }
+.brew-scene .brew-steam path { stroke-dasharray: 36; animation: brewSteam 2.6s ease-in-out infinite; }
+.brew-scene .brew-steam path:nth-child(2) { animation-delay: .8s; }
+.brew-scene .brew-steam path:nth-child(3) { animation-delay: 1.6s; }
+@keyframes brewSteam {
+  0% { opacity: 0; stroke-dashoffset: 36; transform: translateY(6px); }
+  30% { opacity: .9; }
+  100% { opacity: 0; stroke-dashoffset: 0; transform: translateY(-8px); }
+}
+.brew-scene .pitcher { opacity: 0; transform: translate(30px, -18px); transition: opacity .35s var(--ease), transform .6s var(--ease); }
+.brew-scene .pickup-sign { transform-box: view-box; transform-origin: 400px 0; }
+.brew-scene .board-label { font-size: 13px; letter-spacing: 5px; fill: #e0a35c; }
+.brew-scene .board-id { font-size: 30px; letter-spacing: 3px; fill: rgba(255, 250, 241, .4); }
+.brew-scene .pickup-mat { fill: color-mix(in srgb, var(--accent-2) 45%, transparent); }
+.brew-scene .bell { transform-box: fill-box; transform-origin: 50% 100%; }
+.brew-scene .bell-wave { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* Grinding: the machine hums and the hopper empties a little. */
+.brew-modal[data-status="grinding"] .machine { animation: rumble .14s linear infinite; }
+.brew-modal[data-status="grinding"] .hopper-beans { animation: tumble .3s ease-in-out infinite alternate; }
+.brew-modal[data-status="grinding"] .grind-lines { animation: blink .4s linear infinite; }
+.brew-modal:not([data-status="received"]) .hopper-beans { translate: 0 7px; }
+@keyframes rumble { 25% { transform: translate(.7px, -.5px); } 75% { transform: translate(-.7px, .5px); } }
+@keyframes tumble { to { transform: rotate(3deg) translateY(1.5px); } }
+@keyframes blink { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+
+/* Brewing, then pouring: espresso and steamed milk fill the glass. */
+.brew-modal[data-status="brewing"] .stream.coffee,
+.brew-modal[data-status="pouring"] .stream.milk { opacity: 1; animation: flow .45s linear infinite; }
+.brew-modal[data-status="pouring"] .stream.milk { transition-delay: .35s; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+.brew-modal:is([data-status="brewing"], [data-status="pouring"], [data-status="ready"]) .layer.coffee,
+.brew-modal:is([data-status="pouring"], [data-status="ready"]) .layer:is(.milk, .foam) { transform: none; }
+.brew-modal[data-status="brewing"] .gauge-needle { transform: rotate(40deg); animation: needle .5s ease-in-out infinite alternate; }
+.brew-modal[data-status="pouring"] .gauge-needle { transform: rotate(5deg); }
+@keyframes needle { from { rotate: -7deg; } to { rotate: 7deg; } }
+.brew-modal[data-status="pouring"] .pitcher { opacity: 1; transform: none; }
+.brew-modal[data-status="grinding"] .light.l1,
+.brew-modal[data-status="brewing"] .light.l2,
+.brew-modal[data-status="pouring"] .light.l3,
+.brew-modal[data-status="ready"] .light { fill: #8ff0c0; filter: drop-shadow(0 0 3px #8ff0c0); }
+
+/* Ready: the glass moves to the pickup counter, the board shows the order number and the bell rings. */
+.brew-modal[data-status="ready"] .brew-cup { animation: toPickup 1.2s cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes toPickup {
+  0% { transform: translate(0, 0); }
+  18% { transform: translate(0, -10px); }
+  78% { transform: translate(280px, -10px); }
+  100% { transform: translate(280px, 8px); }
+}
+.brew-modal[data-status="ready"] .brew-steam { opacity: 1; transition-delay: 1.2s; }
+.brew-modal[data-status="ready"] .board-id { fill: #8ff0c0; animation: boardBlink .45s steps(1) 1.15s 4; }
+@keyframes boardBlink { 50% { fill: rgba(255, 250, 241, .4); } }
+.brew-modal[data-status="ready"] .pickup-sign { animation: swing 1.6s ease-in-out 1.1s; }
+@keyframes swing { 25% { rotate: 2.5deg; } 60% { rotate: -1.8deg; } 85% { rotate: .6deg; } }
+.brew-modal[data-status="ready"] .bell { animation: ding .6s ease-in-out 1.2s 2; }
+@keyframes ding { 20% { rotate: -14deg; } 45% { rotate: 11deg; } 70% { rotate: -6deg; } 90% { rotate: 3deg; } }
+.brew-modal[data-status="ready"] .bell-wave { animation: wave 1s ease-out 1.25s 3; }
+.brew-modal[data-status="ready"] .bell-wave.w2 { animation-delay: 1.45s; }
+@keyframes wave { from { opacity: .95; transform: scale(.6); } to { opacity: 0; transform: scale(1.3); } }
+.brew-modal[data-status="ready"] .brew-ticket { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); animation: pop .5s var(--ease); }
+.brew-modal[data-status="ready"] .steps li.current .step-dot { background: var(--ok); border-color: var(--ok); animation: none; box-shadow: 0 0 0 6px color-mix(in srgb, var(--ok) 26%, transparent); }
+
 /* Footer and toasts */
 
 .footer {
@@ -528,19 +614,6 @@ body[data-winter="on"] .winter-santa { opacity: 1; transform: translateY(0) rota
   100% { clip-path: circle(150% at var(--x) var(--y)); opacity: 0; }
 }
 
-.tracker { transition: box-shadow .6s var(--ease), border-color .6s; }
-.tracker[data-status="ready"] { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); box-shadow: var(--shadow), 0 0 0 5px color-mix(in srgb, var(--ok) 20%, transparent); }
-.track-cup .surface { transform-box: fill-box; transform-origin: center; animation: wobble 2.2s ease-in-out infinite; }
-@keyframes wobble { 50% { transform: scaleX(.94) translateY(-1px); } }
-.tracker[data-status="ready"] .track-cup { animation: readyPop .9s var(--ease); }
-@keyframes readyPop { 35% { transform: scale(1.1) rotate(-2deg); } 70% { transform: scale(.98) rotate(1deg); } }
-.tracker-art { position: relative; }
-.tracker[data-status="ready"] .tracker-art::after {
-  content: ""; position: absolute; inset: 0; margin: auto; width: 180px; height: 180px; border-radius: 50%; pointer-events: none;
-  border: 3px solid var(--ok); opacity: 0; animation: ring 1.4s ease-out 2;
-}
-@keyframes ring { from { transform: scale(.4); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
-
 .modal-card.spill-card { animation: popIn .5s var(--ease), cardShake .5s .25s; }
 @keyframes cardShake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
 
@@ -585,8 +658,6 @@ button, a, .card { touch-action: manipulation; }
   .hero { grid-template-columns: 1fr; gap: 8px; padding-top: 34px; text-align: left; }
   .hero-art { order: -1; }
   .hero-cup { width: min(300px, 80%); }
-  .tracker { grid-template-columns: 1fr; padding: 22px; }
-  .track-cup { width: 190px; }
 }
 
 @media (max-width: 640px) {
@@ -637,9 +708,13 @@ button, a, .card { touch-action: manipulation; }
   .drawer-foot { padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); }
   .empty { padding: 30px 10px; }
 
-  .tracker { padding: 20px 18px; gap: 14px; }
   .modal-card { padding: 22px 18px; max-height: 100dvh; overflow-y: auto; }
   .spill-card h2 { font-size: 1.65rem; }
+  .brew-modal { padding: 12px; }
+  .brew-card { max-height: calc(100dvh - 24px); padding: 18px 16px; }
+  #brew-title { font-size: 1.45rem; }
+  #brew-detail { font-size: .95rem; }
+  .brew-foot .btn { width: 100%; }
 }
 
 @media (max-width: 420px) {
@@ -710,17 +785,6 @@ button, a, .card { touch-action: manipulation; }
   body[data-winter="on"] .card-body h3 { font-size: 1.24rem; line-height: 1.08; }
 
   .footer { flex: none; padding: 10px 0 12px; }
-
-  main:has(.tracker:not([hidden])) { grid-template-rows: auto minmax(0, 1fr); }
-  main:has(.tracker:not([hidden])) .hero { display: none; }
-  .tracker {
-    min-height: 0;
-    grid-template-columns: 180px 1fr;
-    margin: 14px 0 8px;
-    padding: 18px 24px;
-  }
-  .track-cup { width: 160px; }
-  .steps { margin: 14px 0 12px; }
 }
 
 @media (min-width: 901px) and (max-height: 900px) {
@@ -748,11 +812,11 @@ button, a, .card { touch-action: manipulation; }
   body[data-winter="on"] .card-art { height: clamp(54px, 7.5dvh, 68px); }
   body[data-winter="on"] .card-art svg { width: clamp(52px, 7dvh, 64px); height: clamp(52px, 7dvh, 64px); }
   body[data-winter="on"] .card-body h3 { font-size: 1rem; }
-  .tracker { grid-template-columns: 150px 1fr; padding: 12px 20px; }
-  .track-cup { width: 135px; }
-  .tracker-info h2 { font-size: 1.65rem; }
-  .tracker-info .eyebrow { display: block; }
-  .steps { margin: 10px 0 8px; }
+  .brew-card { padding: 18px 24px; }
+  #brew-title { margin-top: 10px; font-size: 1.75rem; }
+  .brew-stage { margin-top: 12px; }
+  .brew-scene { max-height: 36dvh; }
+  .brew-modal .steps { margin: 12px 0 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
