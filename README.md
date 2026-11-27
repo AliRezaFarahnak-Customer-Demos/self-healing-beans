@@ -55,6 +55,8 @@ dotnet run --project src/Cafe.Api --urls http://localhost:5211
 
 Open http://localhost:5211. Local runs and tests need no Azure resources: telemetry only turns on when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.
 
+You can also ask Copilot in this repository to **start the app locally**. The `start-local` skill builds the API, starts it in the background, waits for `/healthz` and opens the storefront.
+
 If your network blocks public package registries, restore through your user-level NuGet configuration. This repository never contains a `nuget.config`.
 
 ## API
