@@ -25,7 +25,7 @@ public sealed class PricingService
     public PricingService(MenuCatalog catalog, CampaignState campaign)
     {
         _campaign = campaign;
-        _unitPrices = catalog.Core.ToDictionary(i => i.Sku, i => i.PriceDkk, StringComparer.OrdinalIgnoreCase);
+        _unitPrices = catalog.All.ToDictionary(i => i.Sku, i => i.PriceDkk, StringComparer.OrdinalIgnoreCase);
         _names = catalog.All.ToDictionary(i => i.Sku, i => i.Name, StringComparer.OrdinalIgnoreCase);
     }
 
