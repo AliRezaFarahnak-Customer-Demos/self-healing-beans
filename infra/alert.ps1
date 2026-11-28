@@ -28,7 +28,9 @@ if ($Fresh) {
     $Name = if ($next -le 1) { $base } else { "$base-$next" }
 }
 
-$query = "exceptions | where cloud_RoleName == '$($o.cloudRoleName)'"
+# On App Service the Azure Monitor distro reports the site name as cloud_RoleName, even with OTEL_SERVICE_NAME set,
+# so match both names.
+$query = "exceptions | where cloud_RoleName in ('$($o.cloudRoleName)', '$($o.webAppName)')"
 
 function New-Rule([string]$Frequency) {
     Invoke-Az @(
