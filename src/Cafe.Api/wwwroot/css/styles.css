@@ -535,10 +535,48 @@ body[data-winter="on"] .brew-scene .santa-hat { opacity: 1; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-soft); transition: background .3s; }
 .dot[data-state="up"] { background: var(--ok); animation: pulse 2.4s infinite; }
 .dot[data-state="down"] { background: var(--bad); animation: pulse 1s infinite; --ok: var(--bad); }
-.build-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+.build-info { position: relative; }
+.build-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink-soft); font: inherit; cursor: pointer; transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.build-badge:hover, .build-info.open .build-badge { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: var(--shadow-sm); }
 .build-badge code { font-weight: 700; color: var(--ink); letter-spacing: .03em; }
+.build-badge code[hidden] { display: none; }
+.build-badge .build-number { color: var(--accent-2); }
 .build-badge.flash { animation: badgeFlash 1.6s var(--ease); }
 @keyframes badgeFlash { 0% { box-shadow: 0 0 0 0 var(--accent-glow); transform: scale(1); } 25% { transform: scale(1.12); box-shadow: 0 0 0 12px transparent; } 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; } }
+
+.release-notes {
+  position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 40;
+  width: min(440px, calc(100vw - 32px)); padding: 16px 18px 14px; border-radius: 18px;
+  background: var(--card-solid); border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+  color: var(--ink); font-weight: 400; text-align: left;
+  opacity: 0; visibility: hidden; translate: 0 8px;
+  transition: opacity .2s var(--ease), translate .2s var(--ease), visibility 0s linear .2s;
+}
+/* Bridges the gap above the badge so the pointer can move into the notes without closing them. */
+.release-notes::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+.build-info:hover .release-notes, .build-info:focus-within .release-notes, .build-info.open .release-notes {
+  opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s;
+}
+.notes-title { font-size: 1rem; font-weight: 800; }
+.notes-meta { margin-top: 2px; color: var(--ink-soft); font-size: .8rem; }
+.notes-list { list-style: none; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; max-height: min(380px, 50dvh); overflow-y: auto; }
+.notes-list[hidden] { display: none; }
+.notes-list li { display: grid; gap: 2px; }
+.note-subject { font-size: .88rem; font-weight: 700; line-height: 1.35; }
+.note-meta { color: var(--ink-soft); font-size: .76rem; }
+.note-meta code { font-size: .74rem; }
+.notes-run { display: inline-block; margin-top: 12px; color: var(--accent-2); font-size: .82rem; font-weight: 800; text-decoration: none; }
+.notes-run:hover { text-decoration: underline; }
+.notes-run[hidden] { display: none; }
+
+/* On a phone the footer wraps and the badge can sit on the left, so the notes span the footer instead. */
+@media (max-width: 640px) {
+  .build-info { position: static; }
+  .release-notes { left: 0; right: 0; width: auto; }
+}
 
 .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 110; display: grid; gap: 12px; width: min(380px, calc(100vw - 40px)); }
 .toast {

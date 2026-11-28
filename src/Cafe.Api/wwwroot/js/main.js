@@ -3,6 +3,7 @@ import { createCart } from './cart.js';
 import { $, announce, sleep } from './dom.js';
 import { initBeanBackground, initMotion, initReveal } from './effects.js';
 import { createMenu } from './menu.js';
+import { buildLabel, createReleaseNotes } from './release.js';
 import { createSpill } from './spill.js';
 import { createHealth, createToasts, versionToastBody } from './status.js';
 import { createTracker } from './tracker.js';
@@ -161,6 +162,16 @@ $('#theme-toggle').addEventListener('click', () => {
 });
 
 const badge = $('#build-sha').closest('.build-badge');
+const release = createReleaseNotes({
+  root: $('#build-info'),
+  button: $('#build-badge'),
+  numberHost: $('#build-number'),
+  shaHost: $('#build-sha'),
+  titleHost: $('#release-notes-title'),
+  metaHost: $('#release-notes-meta'),
+  listHost: $('#release-notes-list'),
+  runLink: $('#release-notes-run')
+});
 
 function announceDeploy(from, to) {
   // A deploy usually lands while the presenter is on another tab, so hold the announcement until this tab is visible.
@@ -219,13 +230,13 @@ async function pollVersion() {
   const response = await api.version();
   if (!response.ok || !response.data?.sha) return;
 
-  const { sha, shortSha } = response.data;
-  const label = shortSha || sha.slice(0, 7);
+  const { sha } = response.data;
+  const label = buildLabel(response.data);
   const previous = state.version;
 
   if (previous === null) {
     state.version = { sha, label };
-    $('#build-sha').textContent = label;
+    release.update(response.data);
     return;
   }
 
@@ -234,7 +245,7 @@ async function pollVersion() {
   state.version = { sha, label };
   if (reloadIntoNewVersion(previous.label, label)) return;
 
-  $('#build-sha').textContent = label;
+  release.update(response.data);
   announceDeploy(previous.label, label);
 
   // A deploy restarts the app and the in-memory campaign switch starts off again.
@@ -263,11 +274,8 @@ async function pollHealth() {
 
 async function start() {
   const deployed = takeDeployNotice();
-  if (deployed) {
-    $('#build-sha').textContent = deployed.to;
-    // The deploy restarted the app, which switched the in-memory winter menu off again.
-    if (deployed.winter) await api.setWinter(true);
-  }
+  // The deploy restarted the app, which switched the in-memory winter menu off again.
+  if (deployed?.winter) await api.setWinter(true);
 
   await loadMenuUntilReady();
   if (deployed) announceDeploy(deployed.from, deployed.to);

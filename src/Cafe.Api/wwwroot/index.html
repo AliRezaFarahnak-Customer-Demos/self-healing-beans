@@ -136,11 +136,20 @@
       <span id="health-dot" class="dot" data-state="unknown"></span>
       <span id="health-text">Checking the café</span>
     </span>
-    <span class="build-badge" title="The version of the app you are using">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M3 12h5.8M15.2 12H21"/></svg>
-      <span>build</span>
-      <code id="build-sha">...</code>
-    </span>
+    <div id="build-info" class="build-info">
+      <button id="build-badge" class="build-badge" type="button" aria-expanded="false" aria-controls="release-notes">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M3 12h5.8M15.2 12H21"/></svg>
+        <span>build</span>
+        <code id="build-number" class="build-number" hidden></code>
+        <code id="build-sha">...</code>
+      </button>
+      <div id="release-notes" class="release-notes" role="region" aria-labelledby="release-notes-title">
+        <p id="release-notes-title" class="notes-title">Release notes</p>
+        <p id="release-notes-meta" class="notes-meta"></p>
+        <ol id="release-notes-list" class="notes-list" hidden></ol>
+        <a id="release-notes-run" class="notes-run" href="#" target="_blank" rel="noopener" hidden></a>
+      </div>
+    </div>
   </footer>
 
   <div id="scrim" class="scrim"></div>

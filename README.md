@@ -68,9 +68,9 @@ If your network blocks public package registries, restore through your user-leve
 | POST | `/api/orders` | Place an order, returns 201 with `id`, `total`, `status` |
 | GET | `/api/orders/{id}` | Order status: received, grinding, brewing, pouring, ready |
 | GET | `/healthz` | Health check |
-| GET | `/api/version` | Deployed commit sha |
+| GET | `/api/version` | Deployed commit sha, GitHub Actions run number and the latest commits |
 
-The "Barista console" switch in the header calls the campaign endpoint. The footer badge shows the deployed sha and announces a new version when it changes. After a deploy, an open tab reloads itself into the new storefront when its cart is empty and no dialog is open; otherwise it keeps the storefront it loaded until you refresh.
+The "Barista console" switch in the header calls the campaign endpoint. The footer badge shows the GitHub Actions run number and the deployed sha, and announces a new version when it changes. Hover, focus or tap it for release notes of the latest commits; the `deploy` workflow writes them to `build-info.json` next to the app, so local runs show only the sha. After a deploy, an open tab reloads itself into the new storefront when its cart is empty and no dialog is open; otherwise it keeps the storefront it loaded until you refresh.
 
 ## Repository layout
 

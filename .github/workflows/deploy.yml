@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 20
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -43,6 +45,21 @@ jobs:
           --configuration Release
           --output ${{ runner.temp }}/publish
           -p:SourceRevisionId=${{ github.sha }}
+
+      # The storefront footer shows this run number, and the latest commits as release notes.
+      # A failure here only drops the release notes, so it never blocks a deploy.
+      - name: Write build info
+        continue-on-error: true
+        env:
+          BUILD_INFO: ${{ runner.temp }}/publish/build-info.json
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git log -n 6 --no-merges --pretty=format:'%H%x1f%s%x1f%an%x1f%cI' |
+            jq -R -s --argjson build "$RUN_NUMBER" --arg runUrl "$RUN_URL" --arg builtAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
+              { build: $build, runUrl: $runUrl, builtAt: $builtAt,
+                notes: (split("\n") | map(select(length > 0) | split("\u001f") | { sha: .[0], subject: .[1], author: .[2], date: .[3] })) }' > "$BUILD_INFO"
+          jq -r '"Build #\(.build) with \(.notes | length) release notes"' "$BUILD_INFO"
 
       - name: Sign in to Azure
         uses: azure/login@v3
