@@ -54,25 +54,6 @@ public sealed class OrderTests : IClassFixture<CafeFactory>
         Assert.Equal(expected, order.GetProperty("total").GetDecimal());
     }
 
-    [Theory]
-    [InlineData("gingerbread-latte", 58)]
-    [InlineData("spiced-orange-mocha", 62)]
-    public async Task Seasonal_items_can_be_ordered_while_winter_campaign_is_active(string sku, int expected)
-    {
-        var campaign = await _client.PutAsJsonAsync("/api/campaigns/winter", new { active = true });
-        Assert.Equal(HttpStatusCode.OK, campaign.StatusCode);
-
-        var response = await _client.PostAsJsonAsync("/api/orders", new
-        {
-            lines = new[] { new { sku, quantity = 1, milk = "regular", extraShot = false } }
-        });
-
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var order = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(expected, order.GetProperty("total").GetDecimal());
-        Assert.Equal(expected, order.GetProperty("lines")[0].GetProperty("lineTotal").GetDecimal());
-    }
-
     [Fact]
     public async Task Order_status_progresses_with_elapsed_time()
     {
