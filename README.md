@@ -70,7 +70,7 @@ If your network blocks public package registries, restore through your user-leve
 | GET | `/healthz` | Health check |
 | GET | `/api/version` | Deployed commit sha |
 
-The "Barista console" switch in the header calls the campaign endpoint. The footer badge shows the deployed sha and announces a new version when it changes.
+The "Barista console" switch in the header calls the campaign endpoint. The footer badge shows the deployed sha and announces a new version when it changes. After a deploy, an open tab reloads itself into the new storefront when its cart is empty and no dialog is open; otherwise it keeps the storefront it loaded until you refresh.
 
 ## Repository layout
 

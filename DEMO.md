@@ -4,6 +4,7 @@
 
 - Run `pwsh scripts/warmup.ps1`; keep the six URLs it prints open.
 - Confirm GitHub Actions is green on `main`, and the app footer shows the deployed commit.
+- Reload the coffee app tab with Ctrl+F5. The footer badge always shows the server's build, but a tab opened before an earlier deploy can still be running the old storefront.
 - Have the SRE Agent portal open at **Incidents** and the response plan page available.
 - Do not pre-create an incident. The live order should produce the evidence.
 

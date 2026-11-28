@@ -10,6 +10,8 @@ import { createWinter } from './winter.js';
 
 const VERSION_POLL_MS = 10_000;
 const HEALTH_POLL_MS = 5_000;
+const DEPLOY_NOTICE_KEY = 'deploy-notice';
+const RELOAD_GUARD_MS = 60_000;
 
 const toasts = createToasts($('#toasts'));
 const health = createHealth({ dot: $('#health-dot'), text: $('#health-text') });
@@ -61,7 +63,7 @@ const menu = createMenu({
   }
 });
 
-const state = { version: null, ordering: false, switching: false, menuRequest: 0 };
+const state = { version: null, ordering: false, switching: false, menuRequest: 0, loadedAt: Date.now(), pendingDeploy: null };
 
 async function loadMenu() {
   const mine = ++state.menuRequest;
@@ -160,6 +162,59 @@ $('#theme-toggle').addEventListener('click', () => {
 
 const badge = $('#build-sha').closest('.build-badge');
 
+function announceDeploy(from, to) {
+  // A deploy usually lands while the presenter is on another tab, so hold the announcement until this tab is visible.
+  if (document.hidden) {
+    state.pendingDeploy = { from: state.pendingDeploy?.from ?? from, to };
+    return;
+  }
+
+  state.pendingDeploy = null;
+  badge.classList.remove('flash');
+  void badge.offsetWidth;
+  badge.classList.add('flash');
+
+  toasts.show({
+    title: 'New version deployed',
+    body: versionToastBody(from, to),
+    celebrate: true,
+    icon: 'rocket',
+    timeout: 12000
+  });
+  announce(`New version deployed. ${from} to ${to}.`);
+}
+
+// An open tab keeps running the storefront files it loaded first, even after the badge shows a new build.
+// Reload it into the new version when nothing would be lost; otherwise keep the page as it is.
+function reloadIntoNewVersion(from, to) {
+  const idle =
+    cart.isEmpty() &&
+    !state.ordering &&
+    !state.switching &&
+    $('#brew').hidden &&
+    $('#spill').hidden &&
+    !$('#cart').classList.contains('open');
+  if (!idle || Date.now() - state.loadedAt < RELOAD_GUARD_MS) return false;
+
+  try {
+    sessionStorage.setItem(DEPLOY_NOTICE_KEY, JSON.stringify({ from, to, winter: winter.isActive() }));
+  } catch {
+    return false;
+  }
+  location.reload();
+  return true;
+}
+
+function takeDeployNotice() {
+  try {
+    const notice = JSON.parse(sessionStorage.getItem(DEPLOY_NOTICE_KEY) ?? 'null');
+    sessionStorage.removeItem(DEPLOY_NOTICE_KEY);
+    return notice;
+  } catch {
+    return null;
+  }
+}
+
 async function pollVersion() {
   const response = await api.version();
   if (!response.ok || !response.data?.sha) return;
@@ -177,19 +232,10 @@ async function pollVersion() {
   if (previous.sha === sha) return;
 
   state.version = { sha, label };
-  $('#build-sha').textContent = label;
-  badge.classList.remove('flash');
-  void badge.offsetWidth;
-  badge.classList.add('flash');
+  if (reloadIntoNewVersion(previous.label, label)) return;
 
-  toasts.show({
-    title: 'New version deployed',
-    body: versionToastBody(previous.label, label),
-    celebrate: true,
-    icon: 'rocket',
-    timeout: 12000
-  });
-  announce(`New version deployed. ${previous.label} to ${label}.`);
+  $('#build-sha').textContent = label;
+  announceDeploy(previous.label, label);
 
   // A deploy restarts the app and the in-memory campaign switch starts off again.
   // Restore it for this barista console so the same menu is on after the new version is live.
@@ -215,6 +261,18 @@ async function pollHealth() {
   health.set((await api.healthy()) ? 'up' : 'down');
 }
 
+async function start() {
+  const deployed = takeDeployNotice();
+  if (deployed) {
+    $('#build-sha').textContent = deployed.to;
+    // The deploy restarted the app, which switched the in-memory winter menu off again.
+    if (deployed.winter) await api.setWinter(true);
+  }
+
+  await loadMenuUntilReady();
+  if (deployed) announceDeploy(deployed.from, deployed.to);
+}
+
 initBeanBackground($('#beans-bg'), window.innerWidth < 640 ? 8 : 16);
 initReveal();
 initMotion({ topbar: $('.topbar'), hero: $('.hero-art'), beans: $('#beans-bg') });
@@ -227,10 +285,10 @@ pollVersion();
 setInterval(tick, VERSION_POLL_MS);
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    pollHealth();
-    tick();
-  }
+  if (document.hidden) return;
+  if (state.pendingDeploy) announceDeploy(state.pendingDeploy.from, state.pendingDeploy.to);
+  pollHealth();
+  tick();
 });
 
-loadMenuUntilReady();
+start();
