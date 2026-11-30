@@ -45,6 +45,44 @@ The "Barista console" switch in the header calls the campaign endpoint. The foot
 | `.github` | Workflows and Copilot instructions |
 | `DEMO.md` | The run sheet for the live demo |
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Customer
+        U[Customer browser]
+    end
+
+    subgraph Azure["Azure (swedencentral)"]
+        APP["App Service<br/>.NET 10 API and storefront"]
+        AI[("Application Insights<br/>and Log Analytics")]
+        AL{{"Azure Monitor alert<br/>brewtime-error"}}
+        SRE["Azure SRE Agent<br/>roast-cause-analyst"]
+    end
+
+    subgraph GitHub
+        ISS["Issue<br/>label sre-incident"]
+        AUTO["Copilot automation<br/>hotfix-barista"]
+        PR["Pull request<br/>with regression test"]
+        GHA["GitHub Actions<br/>build, test, deploy"]
+    end
+
+    H(["Engineer reviews and merges"])
+
+    U -->|orders| APP
+    APP -->|traces, exceptions| AI
+    AI -->|log search rule| AL
+    AL -->|incident| SRE
+    SRE -->|queries telemetry, reads code| AI
+    SRE -->|opens| ISS
+    ISS -->|issue labeled| AUTO
+    AUTO -->|opens| PR
+    PR --> H
+    H -->|merge to main| GHA
+    GHA -->|OIDC deploy| APP
+    APP -.->|new version badge| U
+```
+
 ## Set it up in Azure
 
 1. `pwsh infra/setup.ps1` creates the Azure resources, the alert rule, the deploy identity and the repository variables.

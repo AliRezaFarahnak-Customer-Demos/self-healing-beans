@@ -21,39 +21,17 @@ No one touched a keyboard until then. Next, an engineer approved CI (it passed i
 ## How it works
 
 ```mermaid
-flowchart LR
-    subgraph Customer
-        U[Customer browser]
+flowchart TB
+    subgraph github ["GitHub"]
+        direction LR
+        issue["GitHub issue<br/>sre-incident"] -->|starts| copilot["GitHub Copilot<br/>test and fix"] -->|pull request| eng(["Engineer<br/>reviews, merges"]) --> actions["GitHub Actions<br/>deploys"]
     end
-
-    subgraph Azure["Azure (swedencentral)"]
-        APP["App Service<br/>.NET 10 API and storefront"]
-        AI[("Application Insights<br/>and Log Analytics")]
-        AL{{"Azure Monitor alert<br/>brewtime-error"}}
-        SRE["Azure SRE Agent<br/>roast-cause-analyst"]
+    subgraph azure ["Azure"]
+        direction LR
+        app["App Service<br/>coffee shop"] -->|errors| mon["Azure Monitor<br/>Sev1 alert"] -->|incident| sre["Azure SRE Agent<br/>root cause"]
     end
-
-    subgraph GitHub
-        ISS["Issue<br/>label sre-incident"]
-        AUTO["Copilot automation<br/>hotfix-barista"]
-        PR["Pull request<br/>with regression test"]
-        GHA["GitHub Actions<br/>build, test, deploy"]
-    end
-
-    H(["Engineer reviews and merges"])
-
-    U -->|orders| APP
-    APP -->|traces, exceptions| AI
-    AI -->|log search rule| AL
-    AL -->|incident| SRE
-    SRE -->|queries telemetry, reads code| AI
-    SRE -->|opens| ISS
-    ISS -->|issue labeled| AUTO
-    AUTO -->|opens| PR
-    PR --> H
-    H -->|merge to main| GHA
-    GHA -->|OIDC deploy| APP
-    APP -.->|new version badge| U
+    azure -->|opens an issue| github
+    github -->|ships the fix| azure
 ```
 
 ## Guardrails
