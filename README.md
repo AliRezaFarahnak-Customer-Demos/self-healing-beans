@@ -1,10 +1,24 @@
 # Self Healing Beans
 
-A coffee shop demo that shows an incident handled end to end by software: an alert fires, an Azure SRE Agent investigates and opens a GitHub issue, a GitHub Copilot automation prepares the fix as a pull request, and a human reviews and merges it. Then GitHub Actions deploys.
+A production bug in a coffee shop app is found, fixed and shipped while agents do the legwork and engineers make the decisions. Azure Monitor catches the error, the Azure SRE Agent finds the root cause and opens a GitHub issue, a GitHub Copilot automation writes a tested fix, and an engineer reviews and merges it.
 
-It is a single .NET 10 minimal API that also serves a static, framework-free storefront.
+https://github.com/user-attachments/assets/2506b57a-c59f-47c0-bf49-60b224c56d63
 
-## The loop
+*Recorded live in production on 28 November 2026 (7 minutes, no sound). Waiting time is cut; every timestamp is real.*
+
+## What happened
+
+| Time | What happened | Who |
+| --- | --- | --- |
+| 00:00 | A customer's Gingerbread Latte order fails with HTTP 500 | Customer |
+| 01:06 | A Sev1 alert fires | Azure Monitor |
+| 03:44 | The root cause is written up as a GitHub issue | Azure SRE Agent |
+| 03:56 | The issue's `sre-incident` label starts Copilot | Copilot automation |
+| 07:18 | A pull request is ready: a failing test first, then a one-line fix, and all 19 tests pass | GitHub Copilot |
+
+No one touched a keyboard until then. Next, an engineer approved CI (it passed in 44 seconds), reviewed and merged, and GitHub Actions shipped the fix in about 2 minutes. The same customer's order then went through.
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -42,52 +56,17 @@ flowchart LR
     APP -.->|new version badge| U
 ```
 
-## Run it locally
+## Guardrails
 
-Requirements: .NET 10 SDK.
+- **Azure SRE Agent** ([instructions](ops/sre-agent/config/subagents/roast-cause-analyst.instructions.md)): reads telemetry and code with read-only tools. On GitHub it can only open, comment on and update issues.
+- **Copilot automation `hotfix-barista`** ([prompt](ops/copilot/hotfix-barista.md)): starts only when an issue gets the `sre-incident` label. It has a short list of tools and can write only to that issue and the pull request it opens. Changes to its own prompt need manual approval.
+- **Repository rules** ([.github/copilot-instructions.md](.github/copilot-instructions.md)): start every fix with a failing test, fix the root cause, never hide an error, and leave infrastructure alone.
+- **People:** CI runs on Copilot's pull request only after someone approves it, and only a person merges.
 
-```powershell
-dotnet restore
-dotnet build
-dotnet test
-dotnet run --project src/Cafe.Api --urls http://localhost:5211
-```
+Built with Azure App Service, Application Insights, Azure Monitor alerts, the Azure SRE Agent, GitHub Copilot automations, GitHub Actions and .NET 10.
 
-Open http://localhost:5211. Local runs and tests need no Azure resources: telemetry only turns on when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.
+## Use it
 
-You can also ask Copilot in this repository to **start the app locally**. The `start-local` skill builds the API, starts it in the background, waits for `/healthz` and opens the storefront.
-
-If your network blocks public package registries, restore through your user-level NuGet configuration. This repository never contains a `nuget.config`.
-
-## API
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/menu` | Menu with prices in DKK |
-| GET, PUT | `/api/campaigns/winter` | Read or set the winter campaign, body `{"active": true}` |
-| POST | `/api/orders` | Place an order, returns 201 with `id`, `total`, `status` |
-| GET | `/api/orders/{id}` | Order status: received, grinding, brewing, pouring, ready |
-| GET | `/healthz` | Health check |
-| GET | `/api/version` | Deployed commit sha, GitHub Actions run number and the latest commits |
-
-The "Barista console" switch in the header calls the campaign endpoint. The footer badge shows the GitHub Actions run number and the deployed sha, and announces a new version when it changes. Hover, focus or tap it for release notes of the latest commits; the `deploy` workflow writes them to `build-info.json` next to the app, so local runs show only the sha. After a deploy, an open tab reloads itself into the new storefront when its cart is empty and no dialog is open; otherwise it keeps the storefront it loaded until you refresh.
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `src/Cafe.Api` | API and static frontend in `wwwroot` |
-| `tests/Cafe.Api.Tests` | xUnit tests with `WebApplicationFactory` |
-| `infra` | Azure setup and teardown scripts (az CLI) |
-| `ops/sre-agent` | Azure SRE Agent configuration as code |
-| `ops/copilot` | Copilot automation prompt |
-| `scripts` | Warmup and reset scripts for the demo |
-| `.github` | Workflows and Copilot instructions |
-| `DEMO.md` | The run sheet for the live demo |
-
-## Setting it up
-
-1. `pwsh infra/setup.ps1` creates the Azure resources, the alert rule, the deploy identity and the repository variables.
-2. Deploy by pushing to `main`. The `deploy` workflow builds, tests, publishes, deploys with OIDC, smoke tests `/healthz` and waits until `/api/version` returns the new commit.
-3. Configure the SRE Agent from `ops/sre-agent` and the Copilot automation from `ops/copilot`.
-4. Before a demo run `pwsh scripts/warmup.ps1`. For another run, ask Copilot **"Reset the demo to its original state and code"** or follow the [preview and reset commands](DEMO.md#reset). To remove the Azure resources instead, run `pwsh infra/teardown.ps1`.
+- **Present it:** play the recording above and talk over it.
+- **Run it live:** follow [DEMO.md](DEMO.md). Ordering a winter drink in production starts a real incident. Afterwards, ask Copilot to **reset the demo**, or run `pwsh scripts/reset-demo.ps1`.
+- **Set it up or change it:** see [SETUP.md](SETUP.md).
