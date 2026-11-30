@@ -22,13 +22,13 @@ No one touched a keyboard until then. Next, an engineer approved CI (it passed i
 
 ```mermaid
 flowchart TB
-    subgraph github ["GitHub"]
-        direction LR
-        issue["GitHub issue<br/>sre-incident"] -->|starts| copilot["GitHub Copilot<br/>test and fix"] -->|pull request| eng(["Engineer<br/>reviews, merges"]) --> actions["GitHub Actions<br/>deploys"]
-    end
     subgraph azure ["Azure"]
         direction LR
         app["App Service<br/>coffee shop"] -->|errors| mon["Azure Monitor<br/>Sev1 alert"] -->|incident| sre["Azure SRE Agent<br/>root cause"]
+    end
+    subgraph github ["GitHub"]
+        direction LR
+        issue["GitHub issue<br/>sre-incident"] -->|starts| copilot["GitHub Copilot<br/>test and fix"] -->|pull request| eng(["Engineer<br/>reviews, merges"]) --> actions["GitHub Actions<br/>deploys"]
     end
     azure -->|opens an issue| github
     github -->|ships the fix| azure
